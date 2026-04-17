@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sekundomyer</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Segoe UI', sans-serif; background: #1a1a2e; color: #fff; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+  .container { text-align: center; }
+  h1 { font-size: 2rem; margin-bottom: 2rem; color: #e94560; }
+  .display { font-size: 5rem; font-weight: bold; font-family: monospace; color: #0f3460; background: #16213e; padding: 1rem 2rem; border-radius: 16px; margin-bottom: 2rem; letter-spacing: 4px; text-shadow: 0 0 20px #0f3460; }
+  .display span { color: #e94560; }
+  .buttons { display: flex; gap: 1rem; justify-content: center; margin-bottom: 2rem; }
+  button { padding: 0.8rem 2rem; border: none; border-radius: 8px; font-size: 1rem; cursor: pointer; transition: all 0.2s; font-weight: bold; }
+  #startBtn { background: #0f3460; color: #fff; }
+  #startBtn:hover { background: #533483; }
+  #stopBtn { background: #e94560; color: #fff; }
+  #stopBtn:hover { background: #c23152; }
+  #resetBtn { background: #533483; color: #fff; }
+  #resetBtn:hover { background: #0f3460; }
+  .laps { max-height: 200px; overflow-y: auto; }
+  .lap { background: #16213e; margin: 6px 0; padding: 8px 16px; border-radius: 8px; display: flex; justify-content: space-between; font-family: monospace; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>⏱ Sekundomyer</h1>
+  <div class="display" id="display">00:00<span>.00</span></div>
+  <div class="buttons">
+    <button id="startBtn" onclick="start()">▶ Start</button>
+    <button id="stopBtn" onclick="stop()">⏸ Stop</button>
+    <button onclick="lap()">🔁 Lap</button>
+    <button id="resetBtn" onclick="reset()">↺ Reset</button>
+  </div>
+  <div class="laps" id="laps"></div>
+</div>
+<script>
+  let interval, ms = 0, lapCount = 0, running = false;
+  function pad(n, len=2) { return String(n).padStart(len, '0'); }
+  function update() {
+    ms++;
+    const h = Math.floor(ms / 6000), m = Math.floor((ms % 6000) / 100), s = Math.floor((ms % 100));
+    document.getElementById('display').innerHTML = `${pad(h)}:${pad(m)}<span>.${pad(s)}</span>`;
+  }
+  function start() { if (!running) { interval = setInterval(update, 10); running = true; } }
+  function stop() { clearInterval(interval); running = false; }
+  function reset() { stop(); ms = 0; lapCount = 0; document.getElementById('display').innerHTML = '00:00<span>.00</span>'; document.getElementById('laps').innerHTML = ''; }
+  function lap() {
+    if (!running) return;
+    lapCount++;
+    const h = Math.floor(ms/6000), m = Math.floor((ms%6000)/100), s = ms%100;
+    const div = document.createElement('div');
+    div.className = 'lap';
+    div.innerHTML = `<span>Lap ${lapCount}</span><span>${pad(h)}:${pad(m)}.${pad(s)}</span>`;
+    document.getElementById('laps').prepend(div);
+  }
+</script>
+</body>
+</html>
